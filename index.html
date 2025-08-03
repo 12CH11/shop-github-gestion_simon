@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gestion Boutique de Simon 
+
+</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+body {
+  background-image: url('tresorier.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center;
+  font-family: sans-serif;
+}
+
+  header {
+    background: #003366;
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    user-select:none;
+  }
+  header img {
+    height: 45px;
+  }
+  header h1 {
+    margin:0; font-weight: 700; font-size: 1.6rem;
+  }
+  main {
+    max-width: 1150px;
+    margin: 1.5rem auto;
+    padding: 0 1rem 2rem;
+  }
+  .tabs {
+    display: flex;
+    gap: 1rem;
+    border-bottom: 3px solid #ccc;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 0.65rem 1.3rem;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    background: #d9e3f0;
+    font-weight: 600;
+    color: #003366;
+    user-select:none;
+    transition: background-color 0.3s ease;
+  }
+  .tab.active {
+    background: #003366;
+    color: white;
+    font-weight: 700;
+    border-bottom: 3px solid #003366;
+  }
+  .content {
+    background: white;
+    padding: 1.5rem 2rem;
+    border-radius: 0 8px 8px 8px;
+    box-shadow: 0 4px 15px rgb(0 0 0 / 0.1);
+  }
+  label {
+    display: block;
+    margin: 0.6rem 0 0.25rem;
+    font-weight: 600;
+  }
+  input[type=text], input[type=number], input[type=password], input[type=email], select {
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    margin-bottom: 1rem;
+    border: 1.8px solid #a9bddb;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+  }
+  input[type=text]:focus, input[type=number]:focus, input[type=password]:focus, input[type=email]:focus, select:focus {
+    border-color: #003366;
+    outline: none;
+  }
+  button {
+    background: #003366;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 0.3rem;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #002244;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid #c5d0e6;
+    padding: 0.55rem 0.9rem;
+    text-align: left;
+  }
+  th {
+    background: #003366;
+    color: white;
+    font-weight: 700;
+  }
+  tr:nth-child(even) {
+    background: #f4f8ff;
+  }
+  .alert-stock-low {
+    color: #a80000;
+    font-weight: 700;
+  }
+  /* Modal Login */
+  #loginModal {
+    position: fixed;
+    top: 0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items:center; justify-content:center;
+    z-index: 9999;
+  }
+  #loginModal .modal-content {
+    background: white;
+    padding: 2.5rem 3rem;
+    border-radius: 10px;
+    width: 360px;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
+    text-align: center;
+  }
+  #loginModal h2 {
+    margin: 0 0 1.3rem 0;
+    font-weight: 700;
+    font-size: 1.7rem;
+    color: #003366;
+  }
+  #loginModal input[type=password] {
+    font-size: 1.3rem;
+    padding: 0.5rem 0.7rem;
+    width: 100%;
+    border: 2px solid #a9bddb;
+    border-radius: 7px;
+    transition: border-color 0.3s ease;
+  }
+  #loginModal input[type=password]:focus {
+    border-color: #003366;
+    outline: none;
+  }
+  #loginModal button {
+    margin-top: 1.5rem;
+    font-size: 1.3rem;
+    width: 100%;
+    padding: 0.6rem;
+  }
+  #loginError {
+    margin-top: 1rem;
+    color: #a80000;
+    font-weight: 700;
+    display: none;
+  }
+  /* Stats container */
+  #statsContainer {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .chart-wrapper {
+    flex: 1 1 350px;
+    background: #e6eefc;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    box-shadow: inset 0 0 8px rgb(0 51 102 / 0.1);
+  }
+  .chart-wrapper h3 {
+    margin-top: 0;
+    font-weight: 700;
+    color: #003366;
+    margin-bottom: 0.8rem;
+  }
+  /* Dashboard amélioré */
+  #dashboard p {
+    font-size: 1.1rem;
+    margin: 0.6rem 0;
+  }
+  #dashboard .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .dashboard-card {
+    background: #003366;
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+    font-weight: 700;
+    text-align: center;
+  }
+  /* Responsive */
+  @media (max-width: 720px) {
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+    .tabs {
+      justify-content: flex-start;
+    }
+    #statsContainer {
+      flex-direction: column;
+    }
+  }
+  /* Small buttons in tables */
+  table button {
+    font-size: 0.9rem;
+    padding: 0.25rem 0.6rem;
+    margin-right: 0.3rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Login Modal -->
+<div id="loginModal">
+  <div class="modal-content">
+    <h2>Connexion Admin</h2>
+    <input type="password" id="adminPassword" placeholder="Mot de passe" autocomplete="off" />
+    <button id="loginBtn">Se connecter</button>
+    <p id="loginError">Mot de passe incorrect</p>
+  </div>
+</div>
+
+<header>
+  <img src="S1.png" alt="Logo" />
+  <h1>Gestion Boutique Informatique de Simon
+
+  </h1>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="dashboard">Tableau de bord</div>
+    <div class="tab" data-tab="products">Produits</div>
+    <div class="tab" data-tab="clients">Clients</div>
+    <div class="tab" data-tab="sales">Ventes</div>
+    <div class="tab" data-tab="purchases">Achats</div>
+    <div class="tab" data-tab="stats">Statistiques</div>
+  </div>
+
+  <section class="content" id="dashboard" style="display:block;">
+    <h2>Tableau de bord</h2>
+    <div class="dashboard-grid">
+      <div class="dashboard-card" id="dash-totalStock">Produits en stock<br><span style="font-size:2.2rem;">0</span></div>
+      <div class="dashboard-card" id="dash-totalClients">Clients<br><span style="font-size:2.2rem;">0</span></div>
+      <div class="dashboard-card" id="dash-totalSales">Ventes<br><span style="font-size:2.2rem;">0</span></div>
+      <div class="dashboard-card" id="dash-totalPurchases">Achats<br><span style="font-size:2.2rem;">0</span></div>
+      <div class="dashboard-card" id="dash-totalRevenue">Chiffre d'affaires<br><span style="font-size:2.2rem;">0 F CFA</span></div>
+      <div class="dashboard-card" id="dash-totalSpent">Total dépensé (achats)<br><span style="font-size:2.2rem;">0 F CFA</span></div>
+      <div class="dashboard-card" id="dash-lowStock">Produits à stock faible<br><span style="font-size:2.2rem;">0</span></div>
+      <div class="dashboard-card" id="dash-stockByCategory">Stock par catégorie<br><span style="font-size:1rem;" id="stockByCategoryText">-</span></div>
+
+
+    </div>
+  </section>
+
+  <section class="content" id="products" style="display:none;">
+    <h2>Gestion des produits</h2>
+    <form id="productForm">
+      <label for="productName">Nom du produit</label>
+      <input type="text" id="productName" required />
+      <label for="productCategory">Catégorie</label>
+      <select id="productCategory" required>
+        <option value="">--Choisir--</option>
+        <option>Ordinateur</option>
+        <option>Accessoire</option>
+        <option>Imprimante</option>
+        <option>Composant</option>
+        <option>Logiciel</option>
+      </select>
+      <label for="productPrice">Prix unitaire (F CFA)</label>
+      <input type="number" id="productPrice" min="0" step="50" required />
+      <label for="productStock">Quantité en stock</label>
+      <input type="number" id="productStock" min="0" required />
+      <button type="submit">Ajouter / Modifier produit</button>
+    </form>
+
+    <table id="productsTable">
+      <thead>
+        <tr>
+          <th>Nom</th><th>Catégorie</th><th>Prix (F CFA)</th><th>Stock</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="content" id="clients" style="display:none;">
+    <h2>Gestion des clients</h2>
+    <form id="clientForm">
+      <label for="clientName">Nom complet</label>
+      <input type="text" id="clientName" required />
+      <label for="clientPhone">Téléphone</label>
+      <input type="text" id="clientPhone" required />
+      <label for="clientEmail">Email</label>
+      <input type="email" id="clientEmail" />
+      <label for="clientAddress">Adresse</label>
+      <input type="text" id="clientAddress" />
+      <button type="submit">Ajouter / Modifier client</button>
+    </form>
+
+    <table id="clientsTable">
+      <thead>
+        <tr><th>Nom</th><th>Téléphone</th><th>Email</th><th>Adresse</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="content" id="sales" style="display:none;">
+    <h2>Gestion des ventes</h2>
+    <form id="saleForm">
+      <label for="saleClient">Client</label>
+      <select id="saleClient" required></select>
+      <label for="saleProduct">Produit</label>
+      <select id="saleProduct" required></select>
+      <label for="saleQuantity">Quantité</label>
+      <input type="number" id="saleQuantity" min="1" required />
+      <button type="submit">Ajouter vente</button>
+    </form>
+
+    <table id="salesTable">
+      <thead>
+        <tr><th>Date</th><th>Client</th><th>Produit</th><th>Quantité</th><th>Total (F CFA)</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button id="exportSalesCSV" style="margin-top:10px;">Exporter ventes CSV</button>
+  </section>
+
+  <section class="content" id="purchases" style="display:none;">
+    <h2>Gestion des achats</h2>
+    <form id="purchaseForm">
+      <label for="purchaseSupplier">Fournisseur</label>
+      <input type="text" id="purchaseSupplier" required placeholder="Nom du fournisseur" />
+      <label for="purchaseProduct">Produit</label>
+      <select id="purchaseProduct" required></select>
+      <label for="purchaseQuantity">Quantité</label>
+      <input type="number" id="purchaseQuantity" min="1" required />
+      <label for="purchasePrice">Prix unitaire (F CFA)</label>
+      <input type="number" id="purchasePrice" min="0" step="50" required />
+      <button type="submit">Ajouter achat</button>
+    </form>
+
+    <table id="purchasesTable">
+      <thead>
+        <tr><th>Date</th><th>Fournisseur</th><th>Produit</th><th>Quantité</th><th>Prix unitaire (F CFA)</th><th>Total (F CFA)</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="content" id="stats" style="display:none;">
+    <h2>Statistiques des ventes</h2>
+    <div id="statsContainer">
+      <div class="chart-wrapper">
+        <h3>Ventes par catégorie</h3>
+        <canvas id="salesByCategoryChart"></canvas>
+      </div>
+      <div class="chart-wrapper">
+        <h3>Produits les plus vendus</h3>
+        <canvas id="topProductsChart"></canvas>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- jsPDF et Chart.js depuis CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(() => {
+  const ADMIN_PASSWORD = "admin123";
+
+  // DOM éléments
+  const loginModal = document.getElementById('loginModal');
+  const adminPasswordInput = document.getElementById('adminPassword');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginError = document.getElementById('loginError');
+  const tabs = document.querySelectorAll('.tab');
+
+  let products = [];
+  let clients = [];
+  let sales = [];
+  let purchases = [];
+
+  let editingProductId = null;
+  let editingClientId = null;
+  let editingPurchaseId = null;
+
+  let salesByCategoryChart = null;
+  let topProductsChart = null;
+
+  // Utils
+  function generateId() {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  // Storage keys
+  const STORAGE_KEYS = {
+    products: 'gb_products',
+    clients: 'gb_clients',
+    sales: 'gb_sales',
+    purchases: 'gb_purchases'
+  };
+
+  // Save data
+  function saveData() {
+    localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+    localStorage.setItem(STORAGE_KEYS.clients, JSON.stringify(clients));
+    localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
+    localStorage.setItem(STORAGE_KEYS.purchases, JSON.stringify(purchases));
+  }
+
+  // Load data
+  function loadData() {
+    const p = localStorage.getItem(STORAGE_KEYS.products);
+    const c = localStorage.getItem(STORAGE_KEYS.clients);
+    const s = localStorage.getItem(STORAGE_KEYS.sales);
+    const pur = localStorage.getItem(STORAGE_KEYS.purchases);
+    products = p ? JSON.parse(p) : [];
+    clients = c ? JSON.parse(c) : [];
+    sales = s ? JSON.parse(s) : [];
+    purchases = pur ? JSON.parse(pur) : [];
+  }
+
+  // Show tab
+  function showTab(name) {
+    tabs.forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === name);
+      document.getElementById(t.dataset.tab).style.display = (t.dataset.tab === name) ? 'block' : 'none';
+    });
+    if(name === 'sales') {
+      updateSaleClientOptions();
+      updateSaleProductOptions();
+    }
+    if(name === 'purchases') {
+      updatePurchaseProductOptions();
+    }
+    if(name === 'stats') {
+      renderCharts();
+    }
+  }
+
+  // Render Products Table
+  function renderProducts() {
+    const tbody = document.querySelector('#productsTable tbody');
+    tbody.innerHTML = "";
+    if(products.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Aucun produit</td></tr>`;
+      return;
+    }
+    products.forEach(p => {
+      const stockClass = (p.stock <= 3) ? "alert-stock-low" : "";
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>${p.price.toLocaleString()}</td>
+        <td class="${stockClass}">${p.stock}</td>
+        <td>
+          <button onclick="editProduct('${p.id}')">✏️</button>
+          <button onclick="deleteProduct('${p.id}')">🗑️</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Render Clients Table
+  function renderClients() {
+    const tbody = document.querySelector('#clientsTable tbody');
+    tbody.innerHTML = "";
+    if(clients.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Aucun client</td></tr>`;
+      return;
+    }
+    clients.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${c.name}</td>
+        <td>${c.phone}</td>
+        <td>${c.email || ""}</td>
+        <td>${c.address || ""}</td>
+        <td>
+          <button onclick="editClient('${c.id}')">✏️</button>
+          <button onclick="deleteClient('${c.id}')">🗑️</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Render Sales Table
+  function renderSales() {
+    const tbody = document.querySelector('#salesTable tbody');
+    tbody.innerHTML = "";
+    if(sales.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Aucune vente</td></tr>`;
+      return;
+    }
+    sales.forEach(s => {
+      const client = clients.find(c => c.id === s.clientId);
+      const product = products.find(p => p.id === s.productId);
+      const total = product ? product.price * s.quantity : 0;
+      const dateStr = new Date(s.date).toLocaleString();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${dateStr}</td>
+        <td>${client ? client.name : "Inconnu"}</td>
+        <td>${product ? product.name : "Inconnu"}</td>
+        <td>${s.quantity}</td>
+        <td>${total.toLocaleString()}</td>
+        <td>
+          <button onclick="printSale('${s.id}')">📄</button>
+          <button onclick="printSaleInvoice('${s.id}')">🖨️</button>
+          <button onclick="deleteSale('${s.id}')">🗑️</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Render Purchases Table
+  function renderPurchases() {
+    const tbody = document.querySelector('#purchasesTable tbody');
+    tbody.innerHTML = "";
+    if(purchases.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Aucun achat</td></tr>`;
+      return;
+    }
+    purchases.forEach(pur => {
+      const product = products.find(pr => pr.id === pur.productId);
+      const total = pur.price * pur.quantity;
+      const dateStr = new Date(pur.date).toLocaleString();
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${dateStr}</td>
+        <td>${pur.supplier}</td>
+        <td>${product ? product.name : "Inconnu"}</td>
+        <td>${pur.quantity}</td>
+        <td>${pur.price.toLocaleString()}</td>
+        <td>${total.toLocaleString()}</td>
+        <td>
+          <button onclick="editPurchase('${pur.id}')">✏️</button>
+          <button onclick="deletePurchase('${pur.id}')">🗑️</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Edit product
+  window.editProduct = function(id) {
+    const prod = products.find(p => p.id === id);
+    if(!prod) return alert("Produit non trouvé");
+    editingProductId = id;
+    document.getElementById('productName').value = prod.name;
+    document.getElementById('productCategory').value = prod.category;
+    document.getElementById('productPrice').value = prod.price;
+    document.getElementById('productStock').value = prod.stock;
+  }
+
+  // Delete product
+  window.deleteProduct = function(id) {
+    if(!confirm("Supprimer ce produit ?")) return;
+    // Vérifier si lié à ventes ou achats
+    const linkedSales = sales.filter(s => s.productId === id);
+    const linkedPurchases = purchases.filter(p => p.productId === id);
+    if(linkedSales.length > 0 || linkedPurchases.length > 0) {
+      if(!confirm("Ce produit est lié à des ventes ou achats. Supprimer ces transactions également ?")) return;
+      sales = sales.filter(s => s.productId !== id);
+      purchases = purchases.filter(p => p.productId !== id);
+    }
+    products = products.filter(p => p.id !== id);
+    saveData();
+    renderProducts();
+    renderSales();
+    renderPurchases();
+    updateDashboard();
+  }
+
+  // Edit client
+  window.editClient = function(id) {
+    const client = clients.find(c => c.id === id);
+    if(!client) return alert("Client non trouvé");
+    editingClientId = id;
+    document.getElementById('clientName').value = client.name;
+    document.getElementById('clientPhone').value = client.phone;
+    document.getElementById('clientEmail').value = client.email || "";
+    document.getElementById('clientAddress').value = client.address || "";
+  }
+
+  // Delete client
+  window.deleteClient = function(id) {
+    if(!confirm("Supprimer ce client ?")) return;
+    const linkedSales = sales.filter(s => s.clientId === id);
+    if(linkedSales.length > 0) {
+      if(!confirm("Ce client est lié à des ventes, supprimer les ventes associées ?")) return;
+      sales = sales.filter(s => s.clientId !== id);
+    }
+    clients = clients.filter(c => c.id !== id);
+    saveData();
+    renderClients();
+    renderSales();
+    updateDashboard();
+  }
+
+  // Delete sale
+  window.deleteSale = function(id) {
+    if(!confirm("Supprimer cette vente ?")) return;
+    const sale = sales.find(s => s.id === id);
+    if(sale) {
+      const prod = products.find(p => p.id === sale.productId);
+      if(prod) prod.stock += sale.quantity;
+    }
+    sales = sales.filter(s => s.id !== id);
+    saveData();
+    renderSales();
+    renderProducts();
+    updateDashboard();
+  }
+
+  // Edit purchase
+  window.editPurchase = function(id) {
+    const pur = purchases.find(p => p.id === id);
+    if(!pur) return alert("Achat non trouvé");
+    editingPurchaseId = id;
+    document.getElementById('purchaseSupplier').value = pur.supplier;
+    document.getElementById('purchaseProduct').value = pur.productId;
+    document.getElementById('purchaseQuantity').value = pur.quantity;
+    document.getElementById('purchasePrice').value = pur.price;
+  }
+
+  // Delete purchase
+  window.deletePurchase = function(id) {
+    if(!confirm("Supprimer cet achat ?")) return;
+    const pur = purchases.find(p => p.id === id);
+    if(pur) {
+      const prod = products.find(p => p.id === pur.productId);
+      if(prod) prod.stock -= pur.quantity;
+    }
+    purchases = purchases.filter(p => p.id !== id);
+    saveData();
+    renderPurchases();
+    renderProducts();
+    updateDashboard();
+  }
+
+  // Print sale invoice PDF
+  window.printSale = function(id) {
+    const sale = sales.find(s => s.id === id);
+    if(!sale) return alert("Vente non trouvée");
+    const client = clients.find(c => c.id === sale.clientId);
+    const product = products.find(p => p.id === sale.productId);
+    if(!product) return alert("Produit non trouvé");
+    const total = product.price * sale.quantity;
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Logo
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.text("Chifai-Tech - Facture de Vente", 20, 25);
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text("Boutique Informatique Chifai-Tech", 20, 32);
+    doc.text("Adresse : Mbour, Rte de Joal Km1", 20, 38);
+    doc.text("Téléphone : 77 821 28 21", 20, 44);
+    doc.setDrawColor(0, 51, 102);
+    doc.setLineWidth(0.8);
+    doc.line(15, 48, 195, 48);
+
+    // Date
+    doc.setFontSize(12);
+    doc.text(`Date : ${new Date(sale.date).toLocaleString()}`, 20, 58);
+
+    // Client info
+    doc.setFont("helvetica", "bold");
+    doc.text("Client :", 20, 68);
+    doc.setFont("helvetica", "normal");
+    doc.text(client ? client.name : "Inconnu", 40, 68);
+    if(client?.phone) doc.text(`Téléphone : ${client.phone}`, 40, 75);
+    if(client?.email) doc.text(`Email : ${client.email}`, 40, 82);
+    if(client?.address) doc.text(`Adresse : ${client.address}`, 40, 89);
+
+    // Produit info table
+    doc.setFont("helvetica", "bold");
+    doc.text("Produit", 20, 103);
+    doc.text("Quantité", 80, 103);
+    doc.text("Prix unitaire", 120, 103);
+    doc.text("Total", 170, 103);
+    doc.setLineWidth(0.4);
+    doc.line(15, 105, 195, 105);
+
+    doc.setFont("helvetica", "normal");
+    doc.text(product.name, 20, 115);
+    doc.text(sale.quantity.toString(), 80, 115, { align: 'right' });
+    doc.text(product.price.toLocaleString() + " F CFA", 120, 115, { align: 'right' });
+    doc.text(total.toLocaleString() + " F CFA", 170, 115, { align: 'right' });
+
+    doc.setLineWidth(0.8);
+    doc.line(15, 118, 195, 118);
+
+    // Total final
+    doc.setFont("helvetica", "bold");
+    doc.text("Montant total :", 120, 130);
+    doc.text(total.toLocaleString() + " F CFA", 170, 130, { align: 'right' });
+
+    // Total en lettres (simple, français)
+    function numberToWords(n) {
+      const ones = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"];
+      const teens = ["dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
+      const tens = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"];
+      if (n === 0) return "zéro";
+      if (n < 10) return ones[n];
+      if (n >= 10 && n < 17) return teens[n - 10];
+      if (n < 20) return "dix-" + ones[n - 10];
+      if (n < 70) {
+        let ten = Math.floor(n / 10);
+        let one = n % 10;
+        if(one === 1 && ten !== 8) return tens[ten] + "-et-un";
+        return tens[ten] + (one > 0 ? "-" + ones[one] : "");
+      }
+      if (n < 80) return "soixante-" + numberToWords(n - 60);
+      if (n < 100) return "quatre-vingt" + (n === 80 ? "" : "-" + ones[n - 80]);
+      return n.toString(); // fallback
+    }
+    const totalWords = numberToWords(total);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Arrêté la présente facture à la somme de : ${total.toLocaleString()} F CFA (${totalWords})`, 20, 145);
+
+    // Signature
+    doc.setFontSize(10);
+    doc.text("Signature :", 20, 160);
+    doc.line(55, 162, 140, 162);
+
+    doc.save(`Facture_${sale.id}.pdf`);
+  }
+
+  // Imprimer directement (popup navigateur)
+  window.printSaleInvoice = function(id) {
+    const sale = sales.find(s => s.id === id);
+    if(!sale) return alert("Vente non trouvée");
+    const client = clients.find(c => c.id === sale.clientId);
+    const product = products.find(p => p.id === sale.productId);
+    if(!product) return alert("Produit non trouvé");
+    const total = product.price * sale.quantity;
+
+    let html = `
+      <html><head><title>Facture Vente</title>
+      <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 2rem; color: #222; }
+        h1 { color: #003366; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border: 1px solid #003366; padding: 0.5rem; text-align: left; }
+        th { background: #003366; color: white; }
+        .footer { margin-top: 2rem; font-size: 0.9rem; color: #555; }
+      </style>
+      </head><body>
+      <h1>Chifai-Tech - Facture de Vente</h1>
+      <p>Date : ${new Date(sale.date).toLocaleString()}</p>
+      <h3>Client</h3>
+      <p>${client ? client.name : "Inconnu"}</p>
+      ${client?.phone ? `<p>Téléphone : ${client.phone}</p>` : ''}
+      ${client?.email ? `<p>Email : ${client.email}</p>` : ''}
+      ${client?.address ? `<p>Adresse : ${client.address}</p>` : ''}
+      <h3>Produit</h3>
+      <table>
+        <thead><tr><th>Nom</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>${product.name}</td>
+            <td>${sale.quantity}</td>
+            <td>${product.price.toLocaleString()} F CFA</td>
+            <td>${total.toLocaleString()} F CFA</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footer">Arrêté la présente facture à la somme de : <strong>${total.toLocaleString()} F CFA</strong></p>
+      </body></html>
+    `;
+    const w = window.open('', '_blank');
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+
+  // Update Dashboard stats
+  function updateDashboard() {
+    const totalStock = products.reduce((acc, p) => acc + p.stock, 0);
+    const totalClients = clients.length;
+    const totalSales = sales.length;
+    const totalPurchases = purchases.length;
+    const totalRevenue = sales.reduce((acc, s) => {
+      const p = products.find(pr => pr.id === s.productId);
+      return acc + (p ? p.price * s.quantity : 0);
+    }, 0);
+    const totalSpent = purchases.reduce((acc, pur) => acc + pur.price * pur.quantity, 0);
+    const lowStockCount = products.filter(p => p.stock <= 3).length;
+
+const categoryStock = {};
+products.forEach(p => {
+  categoryStock[p.category] = (categoryStock[p.category] || 0) + p.stock;
+});
+const stockCatText = Object.entries(categoryStock)
+  .map(([cat, val]) => `${cat}: ${val}`)
+  .join(', ');
+document.getElementById('stockByCategoryText').textContent = stockCatText || '-';
+
+    document.getElementById('dash-totalStock').querySelector('span').textContent = totalStock.toLocaleString();
+    document.getElementById('dash-totalClients').querySelector('span').textContent = totalClients;
+    document.getElementById('dash-totalSales').querySelector('span').textContent = totalSales;
+    document.getElementById('dash-totalPurchases').querySelector('span').textContent = totalPurchases;
+    document.getElementById('dash-totalRevenue').querySelector('span').textContent = totalRevenue.toLocaleString() + " F CFA";
+    document.getElementById('dash-totalSpent').querySelector('span').textContent = totalSpent.toLocaleString() + " F CFA";
+    document.getElementById('dash-lowStock').querySelector('span').textContent = lowStockCount;
+
+  }
+
+  // Update clients options for sales form
+  function updateSaleClientOptions() {
+    const select = document.getElementById('saleClient');
+    select.innerHTML = '<option value="">--Choisir client--</option>';
+    clients.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      select.appendChild(opt);
+    });
+  }
+
+  // Update products options for sales form
+  function updateSaleProductOptions() {
+    const select = document.getElementById('saleProduct');
+    select.innerHTML = '<option value="">--Choisir produit--</option>';
+    products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = `${p.name} (Stock: ${p.stock})`;
+      select.appendChild(opt);
+    });
+  }
+
+  // Update products options for purchases form
+  function updatePurchaseProductOptions() {
+    const select = document.getElementById('purchaseProduct');
+    select.innerHTML = '<option value="">--Choisir produit--</option>';
+    products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      select.appendChild(opt);
+    });
+  }
+
+  // Render Charts
+  function renderCharts() {
+    // Ventes par catégorie
+    const categoryTotals = {};
+    sales.forEach(sale => {
+      const product = products.find(p => p.id === sale.productId);
+      if(product) {
+        categoryTotals[product.category] = (categoryTotals[product.category] || 0) + sale.quantity;
+      }
+    });
+    const catLabels = Object.keys(categoryTotals);
+    const catValues = catLabels.map(cat => categoryTotals[cat]);
+
+    if(salesByCategoryChart) salesByCategoryChart.destroy();
+    const ctxCat = document.getElementById('salesByCategoryChart').getContext('2d');
+    salesByCategoryChart = new Chart(ctxCat, {
+      type: 'doughnut',
+      data: {
+        labels: catLabels.length ? catLabels : ['Aucune donnée'],
+        datasets: [{
+          label: 'Ventes par catégorie',
+          data: catValues.length ? catValues : [0],
+          backgroundColor: ['#003366', '#004c99', '#0066cc', '#0080ff', '#3399ff'],
+          hoverOffset: 20
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    // Produits les plus vendus
+    const productSales = {};
+    sales.forEach(sale => {
+      productSales[sale.productId] = (productSales[sale.productId] || 0) + sale.quantity;
+    });
+    const prodNames = [];
+    const quantitiesByProd = [];
+    Object.entries(productSales).forEach(([prodId, qty]) => {
+      const prod = products.find(p => p.id === prodId);
+      if(prod) {
+        prodNames.push(prod.name);
+        quantitiesByProd.push(qty);
+      }
+    });
+    if(topProductsChart) topProductsChart.destroy();
+    const ctxProd = document.getElementById('topProductsChart').getContext('2d');
+    topProductsChart = new Chart(ctxProd, {
+      type: 'bar',
+      data: {
+        labels: prodNames.length ? prodNames : ['Aucune donnée'],
+        datasets: [{
+          label: 'Quantité vendue',
+          data: quantitiesByProd.length ? quantitiesByProd : [0],
+          backgroundColor: '#003366'
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true, precision: 0 }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+
+  // Form Handlers
+
+  // Product form
+  document.getElementById('productForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('productName').value.trim();
+    const category = document.getElementById('productCategory').value;
+    const price = parseInt(document.getElementById('productPrice').value);
+    const stock = parseInt(document.getElementById('productStock').value);
+    if(!name || !category || isNaN(price) || isNaN(stock)) return alert("Veuillez remplir tous les champs correctement");
+    if(editingProductId) {
+      const prod = products.find(p => p.id === editingProductId);
+      prod.name = name;
+      prod.category = category;
+      prod.price = price;
+      prod.stock = stock;
+      editingProductId = null;
+    } else {
+      products.push({ id: generateId(), name, category, price, stock });
+    }
+    saveData();
+    renderProducts();
+    updateDashboard();
+    updateSaleProductOptions();
+    updatePurchaseProductOptions();
+    e.target.reset();
+  });
+
+  // Client form
+  document.getElementById('clientForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+    const email = document.getElementById('clientEmail').value.trim();
+    const address = document.getElementById('clientAddress').value.trim();
+    if(!name || !phone) return alert("Nom et téléphone sont obligatoires");
+    if(editingClientId) {
+      const c = clients.find(c => c.id === editingClientId);
+      c.name = name;
+      c.phone = phone;
+      c.email = email;
+      c.address = address;
+      editingClientId = null;
+    } else {
+      clients.push({ id: generateId(), name, phone, email, address });
+    }
+    saveData();
+    renderClients();
+    updateDashboard();
+    updateSaleClientOptions();
+    e.target.reset();
+  });
+
+  // Sale form
+  document.getElementById('saleForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const clientId = document.getElementById('saleClient').value;
+    const productId = document.getElementById('saleProduct').value;
+    const quantity = parseInt(document.getElementById('saleQuantity').value);
+    if(!clientId || !productId || isNaN(quantity) || quantity < 1) return alert("Veuillez remplir tous les champs correctement");
+    const prod = products.find(p => p.id === productId);
+    if(!prod) return alert("Produit introuvable");
+    if(prod.stock < quantity) return alert(`Stock insuffisant (stock actuel: ${prod.stock})`);
+    prod.stock -= quantity;
+    sales.push({ id: generateId(), clientId, productId, quantity, date: new Date().toISOString() });
+    saveData();
+    renderSales();
+    renderProducts();
+    updateDashboard();
+    updateSaleProductOptions();
+    e.target.reset();
+  });
+
+  // Purchase form
+  document.getElementById('purchaseForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const supplier = document.getElementById('purchaseSupplier').value.trim();
+    const productId = document.getElementById('purchaseProduct').value;
+    const quantity = parseInt(document.getElementById('purchaseQuantity').value);
+    const price = parseInt(document.getElementById('purchasePrice').value);
+    if(!supplier || !productId || isNaN(quantity) || quantity < 1 || isNaN(price) || price < 0) return alert("Veuillez remplir tous les champs correctement");
+    const prod = products.find(p => p.id === productId);
+    if(!prod) return alert("Produit introuvable");
+    // Si édition
+    if(editingPurchaseId) {
+      const pur = purchases.find(p => p.id === editingPurchaseId);
+      // Ajuster stock selon ancienne quantité puis nouvelle
+      prod.stock = prod.stock - pur.quantity + quantity;
+      pur.supplier = supplier;
+      pur.productId = productId;
+      pur.quantity = quantity;
+      pur.price = price;
+      pur.date = new Date().toISOString();
+      editingPurchaseId = null;
+    } else {
+      purchases.push({ id: generateId(), supplier, productId, quantity, price, date: new Date().toISOString() });
+      prod.stock += quantity;
+    }
+    saveData();
+    renderPurchases();
+    renderProducts();
+    updateDashboard();
+    updatePurchaseProductOptions();
+    e.target.reset();
+  });
+
+  // Export sales CSV
+  document.getElementById('exportSalesCSV').addEventListener('click', () => {
+    if(sales.length === 0) return alert("Aucune vente à exporter");
+    let csv = 'Date,Client,Produit,Quantité,Total F CFA\n';
+    sales.forEach(s => {
+      const client = clients.find(c => c.id === s.clientId);
+      const product = products.find(p => p.id === s.productId);
+      const total = product ? product.price * s.quantity : 0;
+      csv += `"${new Date(s.date).toLocaleString()}","${client ? client.name : ''}","${product ? product.name : ''}",${s.quantity},${total}\n`;
+    });
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ventes.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Tabs click handler
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => showTab(tab.dataset.tab));
+  });
+
+  // Login
+  loginBtn.addEventListener('click', () => {
+    if(adminPasswordInput.value === ADMIN_PASSWORD) {
+      loginError.style.display = 'none';
+      loginModal.style.display = 'none';
+      enableApp();
+      loadData();
+      renderAll();
+      updateDashboard();
+    } else {
+      loginError.style.display = 'block';
+    }
+  });
+
+  // Enable app after login
+  function enableApp() {
+    tabs.forEach(t => t.style.pointerEvents = '');
+    document.querySelectorAll('form').forEach(f => f.querySelectorAll('input,select,button').forEach(i => i.disabled = false));
+  }
+
+  // Render everything
+  function renderAll() {
+    renderProducts();
+    renderClients();
+    renderSales();
+    renderPurchases();
+    updateSaleClientOptions();
+    updateSaleProductOptions();
+    updatePurchaseProductOptions();
+    renderCharts();
+  }
+
+  // Initial: disable tabs and forms until login
+  tabs.forEach(t => t.style.pointerEvents = 'none');
+  document.querySelectorAll('form').forEach(f => f.querySelectorAll('input,select,button').forEach(i => i.disabled = true));
+
+})();
+</script>
+
+</body>
+</html>
